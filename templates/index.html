@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PDF Merger</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h2 {
+            margin-bottom: 15px;
+        }
+        #dropArea {
+            border: 2px dashed #4CAF50;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            background-color: #f9fff9;
+            font-size: 14px;
+            line-height: 1.4em;
+        }
+        #dropArea.dragover {
+            background-color: #e1ffe1;
+        }
+        input[type="file"] { display: none; }
+        ul {
+            text-align: left;
+            padding-left: 20px;
+            max-height: 120px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        li { margin-bottom: 5px; font-size: 14px; }
+        button {
+            padding: 8px 16px;
+            margin: 5px 3px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            color: #fff;
+        }
+        #mergeBtn { background-color: #4CAF50; }
+        #mergeBtn:hover { background-color: #45a049; }
+        #clearBtn { background-color: #f44336; }
+        #clearBtn:hover { background-color: #da190b; }
+        #message { color: red; min-height: 20px; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Merge Your PDFs</h2>
+        <form id="pdfForm" method="POST" enctype="multipart/form-data">
+            <label id="dropArea">Drag & Drop PDFs here or click to select</label>
+            <input type="file" name="pdfs" id="pdfs" multiple accept=".pdf">
+            <ul id="fileList"></ul>
+            <button type="submit" id="mergeBtn">Merge PDFs</button>
+            <button type="button" id="clearBtn">Clear Files</button>
+        </form>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        const dropArea = document.getElementById("dropArea");
+        const pdfInput = document.getElementById("pdfs");
+        const fileList = document.getElementById("fileList");
+        const clearBtn = document.getElementById("clearBtn");
+        const message = document.getElementById("message");
+
+        function updateFileList() {
+            fileList.innerHTML = "";
+            Array.from(pdfInput.files).forEach(file => {
+                const li = document.createElement("li");
+                li.textContent = file.name;
+                fileList.appendChild(li);
+            });
+        }
+
+        dropArea.addEventListener("click", () => pdfInput.click());
+        pdfInput.addEventListener("change", updateFileList);
+
+        // Drag & drop
+        dropArea.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropArea.classList.add("dragover");
+        });
+        dropArea.addEventListener("dragleave", () => {
+            dropArea.classList.remove("dragover");
+        });
+        dropArea.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropArea.classList.remove("dragover");
+
+            const dt = e.dataTransfer;
+            const files = dt.files;
+
+            const dataTransfer = new DataTransfer();
+            for (let f of files) dataTransfer.items.add(f);
+            for (let f of pdfInput.files) dataTransfer.items.add(f);
+            pdfInput.files = dataTransfer.files;
+
+            updateFileList();
+        });
+
+        clearBtn.addEventListener("click", () => {
+            pdfInput.value = "";
+            fileList.innerHTML = "";
+            message.textContent = "";
+        });
+
+        document.getElementById("pdfForm").addEventListener("submit", (e) => {
+            if (pdfInput.files.length === 0) {
+                e.preventDefault();
+                message.textContent = "Please select at least one PDF!";
+            }
+        });
+    </script>
+</body>
+</html>
